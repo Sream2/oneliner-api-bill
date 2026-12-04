@@ -13,6 +13,16 @@ const sentences = [
 ];
 const apology = sentences.join(" ");
 
+// Gate guard: the contest accepts a short apology (at most 20 words).
+// Count words here so an edit that breaks the gate fails at build time.
+function assertWordBudget(text: string, maxWords: number): void {
+  const words = text.split(/\s+/).filter((w) => w.length > 0);
+  if (words.length > maxWords) {
+    throw new Error(`apology has ${words.length} words, gate allows ${maxWords}`);
+  }
+}
+assertWordBudget(apology, 20);
+
 const destination = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(destination, { recursive: true });
 writeFileSync(join(destination, "entry.txt"), `${apology}\n`, "utf8");
